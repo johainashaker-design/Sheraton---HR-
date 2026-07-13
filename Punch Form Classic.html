@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sheraton Makkah — Manual Punch Authorization</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#F1F3F6;padding:20px;min-height:100vh}
+.header{background:linear-gradient(135deg,#3A3A3A,#6F625D);border-radius:14px 14px 0 0;padding:22px 26px}
+.header-top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.hicon{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid rgba(255,255,255,.25);flex-shrink:0}
+.header h1{color:#fff;font-weight:800;font-size:17px}
+.header p{color:rgba(255,255,255,.7);font-size:12px;margin-top:1px}
+.badge{margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:5px 12px;font-size:11px;color:#fff;font-weight:700}
+.stage-badge{margin-top:6px;display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 14px;font-size:11px;font-weight:800}
+.stage-asst{background:rgba(177,211,191,.3);border:1px solid #B1D3BF;color:#EDF7F1}
+.stage-hod{background:rgba(247,214,180,.3);border:1px solid #F7D6B4;color:#FEF6ED}
+
+.card{background:#fff;max-width:720px;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.intro{background:#F5F2EE;border-bottom:1px solid #EFEAE4;padding:16px 26px;font-size:13px;color:#4A3F30;line-height:1.8}
+.intro strong{color:#6F625D}
+
+/* STAGE TABS */
+.stage-tabs{display:flex;border-bottom:2px solid #EFEAE4}
+.stage-tab{flex:1;padding:14px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;color:#999;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.stage-tab.active{color:#3A3A3A;border-bottom-color:#6F625D}
+.stage-tab .tab-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#EFEAE4;font-size:11px;margin-left:6px;margin-right:2px}
+.stage-tab.active .tab-num{background:#6F625D;color:#fff}
+
+.stage-panel{display:none;padding:24px 26px}
+.stage-panel.active{display:block}
+
+.section-title{font-size:12px;font-weight:800;color:#6F625D;text-transform:uppercase;letter-spacing:.6px;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.section-title:first-child{margin-top:0}
+.section-line{flex:1;height:1px;background:#E5E0DA}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:700;color:#6F625D;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #DAD4CC;font-size:14px;color:#1A1A1A;background:#FAF8F5;outline:none;font-family:inherit;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#6F625D;background:#fff}
+.field.full{grid-column:1/-1}
+
+.entry{background:#FAF8F5;border:1.5px solid #EFEAE4;border-radius:10px;padding:14px 16px;margin-bottom:10px;position:relative}
+.entry-num{position:absolute;top:-10px;right:14px;background:#6F625D;color:#fff;font-size:10px;font-weight:800;padding:2px 10px;border-radius:10px}
+.remove-entry{position:absolute;top:-10px;left:14px;background:#fff5f5;color:#e11d48;border:1px solid #fecdd3;font-size:10px;font-weight:700;padding:2px 9px;border-radius:10px;cursor:pointer}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.add-entry-btn{width:100%;padding:10px;border-radius:8px;border:2px dashed #C8C4C0;background:transparent;color:#6F625D;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:18px;transition:all .15s}
+.add-entry-btn:hover{border-color:#6F625D;background:#F5F2EE}
+
+/* ref-id box */
+.ref-box{background:#EDF7F1;border:1.5px solid #B1D3BF;border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.ref-box .ref-num{font-size:22px;font-weight:900;color:#2E7D5A;letter-spacing:2px;font-family:monospace}
+.ref-box p{font-size:12px;color:#1B4D3A;line-height:1.7}
+
+/* HOD approval box */
+.hod-box{background:#FEF6ED;border:1.5px solid #F7D6B4;border-radius:10px;padding:16px 18px;margin-bottom:18px}
+.hod-box h3{font-size:13px;font-weight:800;color:#7A4A1A;margin-bottom:8px}
+.hod-box p{font-size:12px;color:#7A4A1A;line-height:1.7;margin-bottom:12px}
+
+.btn{width:100%;padding:14px;border-radius:10px;border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.btn-asst{background:linear-gradient(135deg,#3A3A3A,#2E7D5A)}
+.btn-hod{background:linear-gradient(135deg,#3A3A3A,#A06B2A)}
+.btn:hover{opacity:.92}
+.send-note{text-align:center;font-size:11px;color:#999;margin-top:10px;line-height:1.6}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#3A3A3A;color:#fff;padding:12px 22px;border-radius:10px;font-weight:700;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:999;border-right:4px solid #4ade80;display:none}
+.toast.err{border-right-color:#e11d48}
+
+/* APPROVAL MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1100;align-items:center;justify-content:center}
+.modal-box{background:#fff;border-radius:14px;width:92%;max-width:420px;overflow:hidden}
+.modal-header{padding:18px 22px}
+.modal-body{padding:20px 22px}
+
+/* HR LOG MODAL */
+.log-table{width:100%;border-collapse:collapse;font-size:12px}
+.log-table th{padding:8px;text-align:right;background:#3A3A3A;color:#fff}
+.log-table td{padding:8px;border-bottom:1px solid #f0ede8;vertical-align:top}
+
+@media(max-width:560px){
+  .row{grid-template-columns:1fr}
+  .entry-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="header-top">
+      <div class="hicon">🏨</div>
+      <div>
+        <h1>Sheraton Makkah Jabal Al Kaaba Hotel</h1>
+        <p>Manual Punch Authorization Form — نموذج تفويض بصمة يدوية</p>
+      </div>
+    </div>
+    <span class="badge">🌱 بدون ورق — Paperless</span>
+  </div>
+
+  <div class="stage-tabs">
+    <div class="stage-tab active" onclick="switchTab(1)" id="tab1">
+      <span class="tab-num">1</span> المساعد — Assistant
+    </div>
+    <div class="stage-tab" onclick="switchTab(2)" id="tab2">
+      <span class="tab-num">2</span> مدير القسم — HOD Approval
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- STAGE 1: ASSISTANT FILLS & SENDS TO HOD       -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="stage-panel active" id="panel1">
+    <div class="intro">
+      المساعد أو المشرف يعبّي بيانات الموظف والبصمات الناقصة، ثم يضغط "إرسال للمدير" — سيُفتح إيميل جاهز لمدير القسم يطلب موافقته.
+      <br><strong>The assistant fills the form and sends it to the HOD for approval before it reaches HR.</strong>
+    </div>
+
+    <div class="body" style="padding:24px 26px">
+      <div class="section-title">👤 Employee Details <span class="section-line"></span></div>
+      <div class="row">
+        <div class="field">
+          <label>Employee ID — الرقم الوظيفي</label>
+          <input type="text" id="empId" placeholder="مثال: 427" required>
+        </div>
+        <div class="field">
+          <label>Employee Name — اسم الموظف</label>
+          <input type="text" id="empName" placeholder="الاسم الكامل" required>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Department — القسم</label>
+          <input type="text" id="dept" placeholder="مثال: Housekeeping" required>
+        </div>
+        <div class="field">
+          <label>Date of Request — تاريخ الطلب</label>
+          <input type="date" id="reqDate" required>
+        </div>
+      </div>
+
+      <div class="section-title">⏱️ Missing Punch Entries <span class="section-line"></span></div>
+      <div id="entriesWrap"></div>
+      <button class="add-entry-btn" onclick="addEntry()">＋ إضافة بصمة ناقصة أخرى</button>
+
+      <div class="section-title">📋 Request Info <span class="section-line"></span></div>
+      <div class="row">
+        <div class="field full">
+          <label>Reason / Remarks — السبب والملاحظات</label>
+          <textarea id="remarks" rows="2" placeholder="مثال: Missing Punch - نسي البصمة عند الخروج"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Submitted By — اسم المقدم</label>
+          <input type="text" id="submitterName" placeholder="اسمك" required>
+        </div>
+        <div class="field">
+          <label>HOD — مدير القسم للموافقة</label>
+          <select id="hodSelect" required onchange="onHodSelect()">
+            <option value="">— اختر مدير القسم —</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-asst" onclick="submitToHOD()">
+        📨 إرسال للمدير للموافقة — Send to HOD for Approval
+      </button>
+      <p class="send-note">سيُفتح إيميل جاهز لمدير القسم — اضغط "إرسال" من برنامجك لإيصاله.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- STAGE 2: HOD APPROVES & SENDS TO HR           -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="stage-panel" id="panel2">
+    <div class="intro">
+      مدير القسم يستلم الإيميل من المساعد، يدخل رقم الطلب، يراجع البيانات، ويوافق بكلمة مروره — بعدها يُرسل تلقائياً للـ HR.
+      <br><strong>The HOD receives the email, reviews the request, and approves it with their password. The request is then forwarded to HR.</strong>
+    </div>
+
+    <div style="padding:24px 26px">
+      <div class="section-title">🔑 Enter Request ID <span class="section-line"></span></div>
+      <div class="row">
+        <div class="field">
+          <label>Request ID — رقم الطلب (من إيميل المساعد)</label>
+          <input type="text" id="hodRefInput" placeholder="مثال: MP-1234" style="font-family:monospace;font-size:16px;font-weight:800;letter-spacing:2px">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <button onclick="loadRequest()" style="width:100%;padding:10px;border-radius:8px;border:none;background:#3A3A3A;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">🔍 تحميل الطلب</button>
+        </div>
+      </div>
+
+      <div id="hodReviewArea" style="display:none">
+        <div class="section-title">📋 Request Details <span class="section-line"></span></div>
+        <div id="requestPreview" style="background:#F5F2EE;border-radius:10px;padding:16px;font-size:13px;line-height:2;margin-bottom:16px;border:1.5px solid #EFEAE4;white-space:pre-line;font-family:monospace"></div>
+
+        <div class="hod-box">
+          <h3>✅ HOD Approval — موافقة مدير القسم</h3>
+          <p>أدخل اسمك وكلمة مرورك للموافقة على هذا الطلب وإرساله لـ HR.</p>
+          <div class="row">
+            <div class="field">
+              <label>Your Name — اسمك</label>
+              <select id="hodApproverSelect" required onchange="onApproverSelect()">
+                <option value="">— اختر اسمك —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Password — كلمة المرور</label>
+              <input type="password" id="hodApprovalPw" placeholder="••••••" onkeypress="if(event.key==='Enter') approveAndSend()">
+            </div>
+          </div>
+          <p id="hodPwError" style="color:#e11d48;font-size:11px;font-weight:700;display:none;margin-bottom:8px">❌ كلمة المرور غير صحيحة</p>
+          <button class="btn btn-hod" onclick="approveAndSend()">
+            ✅ موافقة وإرسال للـ HR — Approve & Send to HR
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid #EFEAE4;text-align:center">
+        <a href="javascript:void(0)" onclick="openHRLog()" style="font-size:10px;color:#bbb;text-decoration:none">🔒 HR Log Access</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- HOD APPROVERS MODAL (shown if HOD selects their name and enters password) -->
+<div class="modal-bg" id="approvalModal">
+  <div class="modal-box">
+    <div class="modal-header" style="background:linear-gradient(135deg,#3A3A3A,#A06B2A)">
+      <h2 style="color:#fff;font-size:15px;font-weight:800">✅ تأكيد الموافقة</h2>
+      <p style="color:rgba(255,255,255,.7);font-size:11px;margin-top:3px">HOD Approval Confirmation</p>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#555;margin-bottom:16px">تأكيد موافقة <strong id="approverNameDisplay"></strong> على الطلب <strong id="approverRefDisplay"></strong></p>
+      <div style="display:flex;gap:10px">
+        <button onclick="confirmApproval()" style="flex:1;padding:11px;border-radius:8px;border:none;background:linear-gradient(135deg,#3A3A3A,#A06B2A);color:#fff;font-weight:800;font-size:13px;cursor:pointer">✓ نعم، أوافق وأرسل للـ HR</button>
+        <button onclick="document.getElementById('approvalModal').style.display='none'" style="padding:11px 18px;border-radius:8px;border:none;background:#f1f5f9;color:#475569;font-weight:700;font-size:13px;cursor:pointer">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HR LOG MODAL -->
+<div class="modal-bg" id="hrLogModal">
+  <div style="background:#fff;border-radius:14px;width:94%;max-width:1000px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column">
+    <div style="background:linear-gradient(135deg,#3A3A3A,#6F625D);padding:16px 22px;display:flex;justify-content:space-between;align-items:center">
+      <h2 style="color:#fff;font-size:15px;font-weight:800">📋 سجل HR المركزي — Approved Requests</h2>
+      <button onclick="closeHRLog()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:16px">×</button>
+    </div>
+    <div style="padding:14px 22px;display:flex;gap:10px;border-bottom:1px solid #eee">
+      <button onclick="exportLog()" style="padding:8px 16px;border-radius:7px;border:none;background:#3A3A3A;color:#fff;font-weight:700;font-size:12px;cursor:pointer">📥 تصدير Excel</button>
+      <button onclick="clearLog()" style="padding:8px 16px;border-radius:7px;border:1.5px solid #fecdd3;background:#fff5f5;color:#e11d48;font-weight:700;font-size:12px;cursor:pointer">🗑️ حذف الكل</button>
+    </div>
+    <div style="overflow:auto;padding:14px 22px;flex:1">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Ref ID</th><th>التاريخ</th><th>الموظف</th><th>ID</th><th>القسم</th><th>البصمات</th><th>HOD</th><th>وقت الموافقة</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA: HODs, Assistants, Passwords, Emails
+// ═══════════════════════════════════════════
+const DEPT_DATA = {
+  "Accounting": {
+    hod: { name:"Hazem Gamal", email:"Hazem.Gamal@makkahsheraton-jak.com", pw:"Hazem2026" },
+    asst: [{ name:"Mohamed Hassan", email:"mohamed.hassan@makkahsheraton-jak.com", pw:"MohamedHassan2026" }]
+  },
+  "Front Office": {
+    hod: { name:"Tariq Ali Bin Alaksar", email:"tariq.binlaksar@makkahsheraton-jak.com", pw:"Tariq2026" },
+    asst: [{ name:"Abdullatif Algurashi", email:"Abdullatif.Alqurashi@makkahsheraton-jak.com", pw:"Abdullatif2026" }]
+  },
+  "Housekeeping": {
+    hod: { name:"Sherif Ibrahim", email:"Sherif.Ibrahim@makkahsheraton-jak.com", pw:"Sherif2026" },
+    asst: [{ name:"Mohammed Amir", email:"amir.sayed@makkahsheraton-jak.com", pw:"Amir2026" }]
+  },
+  "Food & Beverage": {
+    hod: { name:"Mohamed Amrani", email:"Mohamed.Amrani@makkahsheraton-jak.com", pw:"Amrani2026" },
+    asst: [
+      { name:"Lujain Hawsawi", email:"lujain.hawsawi@makkahsheraton-jak.com", pw:"Lujain2026" },
+      { name:"Mohamed Ramadan", email:"Mohamed.elrwiny@makkahsheraton-jak.com", pw:"Ramadan2026" }
+    ]
+  },
+  "Information & Telecom Service": {
+    hod: { name:"Mohammed Imtiyaz", email:"imtiyaz.mohiuddin@makkahsheraton-jak.com", pw:"Imtiyaz2026" },
+    asst: []
+  },
+  "Kitchen": {
+    hod: { name:"Elsayed Metwaly", email:"elsayed.metwaly@makkahsheraton-jak.com", pw:"Elsayed2026" },
+    asst: [
+      { name:"Yoosuf Parakkal", email:"yoosuf.parakkal@makkahsheraton-jak.com", pw:"Yoosuf2026" },
+      { name:"Shemeerkhan Majidabeevi", email:"shemeer.khan@makkahsheraton-jak.com", pw:"Shemeer2026" }
+    ]
+  },
+  "Property Operation Maintenance": {
+    hod: { name:"Sameer Ismail", email:"sameer.saif@makkahsheraton-jak.com", pw:"Sameer2026" },
+    asst: [{ name:"Ahsan Hassan", email:"ahsan.hassan@makkahsheraton-jak.com", pw:"Ahsan2026" }]
+  },
+  "Reservation": {
+    hod: { name:"Ahmed Nabil", email:"ahmed.nabil@makkahsheraton-jak.com", pw:"AhmedNabil2026" },
+    asst: [{ name:"Lames Fadaq", email:"lamess.fadaq@makkahsheraton-jak.com", pw:"Lames2026" }]
+  },
+  "Sales & Marketing": {
+    hod: { name:"Ahmed Nabil", email:"ahmed.nabil@makkahsheraton-jak.com", pw:"AhmedNabil2026" },
+    asst: [{ name:"Lames Fadaq", email:"lamess.fadaq@makkahsheraton-jak.com", pw:"Lames2026" }]
+  },
+  "Security": {
+    hod: { name:"Tariq Fareed", email:"tariq.fareed@makkahsheraton-jak.com", pw:"TariqFareed2026" },
+    asst: [{ name:"Ibrahim Khashan", email:"ibrahim.khashan@makkahsheraton-jak.com", pw:"Ibrahim2026" }]
+  },
+  "Human Resources": {
+    hod: { name:"Rayan Monshi", email:"rayan.monshi@makkahsheraton-jak.com", pw:"Rayan2026" },
+    asst: [{ name:"Anhar Ghandorah", email:"Anhar.Ghandorah@makkahsheraton-jak.com", pw:"Anhar2026" }]
+  }
+};
+
+const HR_EMAILS = "Anhar.Ghandorah@makkahsheraton-jak.com,amani.altayyar@makkahsheraton-jak.com,johaina.shaker@makkahsheraton-jak.com,rayan.monshi@makkahsheraton-jak.com";
+const HR_LOG_KEY = "sheraton_punch_log_v2";
+const HR_LOG_PW  = "HR2026";
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+let entryCount = 0;
+
+function init(){
+  document.getElementById('reqDate').value = todayStr();
+  addEntry();
+
+  // Populate Stage 1 HOD selector (HODs only — assistants send TO the HOD)
+  const sel = document.getElementById('hodSelect');
+  for(const dept in DEPT_DATA){
+    const hod = DEPT_DATA[dept].hod;
+    const opt = document.createElement('option');
+    opt.value = dept;
+    opt.textContent = `${dept} — ${hod.name}`;
+    sel.appendChild(opt);
+  }
+
+  // Populate Stage 2 approver selector (all HODs)
+  const sel2 = document.getElementById('hodApproverSelect');
+  for(const dept in DEPT_DATA){
+    const grp = document.createElement('optgroup');
+    grp.label = dept;
+    const hod = DEPT_DATA[dept].hod;
+    const opt = document.createElement('option');
+    opt.value = JSON.stringify({name: hod.name, dept, pw: hod.pw});
+    opt.textContent = `${hod.name} (HOD)`;
+    grp.appendChild(opt);
+    sel2.appendChild(grp);
+  }
+}
+
+function switchTab(n){
+  document.getElementById('panel1').classList.toggle('active', n===1);
+  document.getElementById('panel2').classList.toggle('active', n===2);
+  document.getElementById('tab1').classList.toggle('active', n===1);
+  document.getElementById('tab2').classList.toggle('active', n===2);
+}
+
+function onHodSelect(){ /* future: could show HOD name/email info */ }
+function onApproverSelect(){ document.getElementById('hodPwError').style.display='none'; }
+
+// ═══════════════════════════════════
+// UTILITY
+// ═══════════════════════════════════
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(iso){
+  if(!iso) return '—';
+  const [y,m,d]=iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function genRefId(){
+  return 'MP-' + Math.floor(1000 + Math.random()*9000);
+}
+function showToast(msg, type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='toast'+(type==='err'?' err':'');
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none', 3500);
+}
+
+// ═══════════════════════════════════
+// STAGE 1: Entry management
+// ═══════════════════════════════════
+function addEntry(){
+  entryCount++;
+  const n=entryCount;
+  document.getElementById('entriesWrap').insertAdjacentHTML('beforeend',`
+    <div class="entry" id="entry${n}">
+      <div class="entry-num">#${n}</div>
+      ${n>1?`<button class="remove-entry" onclick="removeEntry(${n})">✕ حذف</button>`:''}
+      <div class="entry-grid">
+        <div class="field"><label>Missing Punch Date</label><input type="date" class="punchDate"></div>
+        <div class="field"><label>Time IN</label><input type="time" class="punchIn"></div>
+        <div class="field"><label>Time OUT</label><input type="time" class="punchOut"></div>
+      </div>
+    </div>`);
+}
+function removeEntry(n){ const el=document.getElementById('entry'+n); if(el) el.remove(); }
+
+function collectEntries(){
+  const dates=document.querySelectorAll('.punchDate');
+  const ins=document.querySelectorAll('.punchIn');
+  const outs=document.querySelectorAll('.punchOut');
+  let txt='', has=false;
+  for(let i=0;i<dates.length;i++){
+    const d=dates[i].value, ti=ins[i].value, to=outs[i].value;
+    if(d||ti||to){ has=true; txt+=`\n  • Date: ${fmtDate(d)}   |   IN: ${ti||'—'}   |   OUT: ${to||'—'}`; }
+  }
+  return {txt, has};
+}
+
+// ═══════════════════════════════════
+// STAGE 1: Submit to HOD
+// ═══════════════════════════════════
+function submitToHOD(){
+  const empId=document.getElementById('empId').value.trim();
+  const empName=document.getElementById('empName').value.trim();
+  const dept=document.getElementById('dept').value.trim();
+  const reqDate=document.getElementById('reqDate').value;
+  const remarks=document.getElementById('remarks').value.trim();
+  const submitter=document.getElementById('submitterName').value.trim();
+  const hodDept=document.getElementById('hodSelect').value;
+
+  if(!empId||!empName||!dept||!submitter||!hodDept){
+    showToast('⚠️ الرجاء تعبية جميع الحقول المطلوبة','err'); return;
+  }
+  const {txt, has}=collectEntries();
+  if(!has){ showToast('⚠️ الرجاء إضافة بصمة ناقصة واحدة على الأقل','err'); return; }
+
+  const hod = DEPT_DATA[hodDept].hod;
+  const refId = genRefId();
+  const reqDateFmt = fmtDate(reqDate||todayStr());
+  const now = new Date().toLocaleString('en-GB');
+
+  // Save pending request in localStorage so HOD can load it
+  const pending = { refId, empId, empName, dept, reqDate:reqDateFmt, remarks:remarks||'—', submitter, hodName:hod.name, hodDept, entries:txt, createdAt:now };
+  const all = JSON.parse(localStorage.getItem('sheraton_pending_requests')||'{}');
+  all[refId] = pending;
+  localStorage.setItem('sheraton_pending_requests', JSON.stringify(all));
+
+  const subject = `[${refId}] Manual Punch Authorization — ${empName} (${dept}) — Approval Required`;
+  const body =
+`Dear ${hod.name},
+
+A manual punch authorization request has been submitted by ${submitter} and requires your approval.
+
+REQUEST DETAILS:
+──────────────────────────────────────
+Reference ID:     ${refId}
+Employee ID:      ${empId}
+Employee Name:    ${empName}
+Department:       ${dept}
+Request Date:     ${reqDateFmt}
+Submitted By:     ${submitter}
+──────────────────────────────────────
+MISSING PUNCH ENTRIES:${txt}
+──────────────────────────────────────
+Remarks:          ${remarks||'—'}
+──────────────────────────────────────
+
+TO APPROVE THIS REQUEST:
+1. Open the Manual Punch Authorization Form (same file you already have)
+2. Go to the "HOD Approval" tab (Tab 2)
+3. Enter the Reference ID: ${refId}
+4. Select your name and enter your password
+5. Click "Approve & Send to HR"
+
+Submitted on: ${now}
+Sheraton Makkah Jabal Al Kaaba Hotel — JEDSM
+`;
+
+  const mailto = `mailto:${hod.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = mailto;
+  showToast(`✅ تم إرسال الطلب للمدير — Reference ID: ${refId}`);
+}
+
+// ═══════════════════════════════════
+// STAGE 2: HOD loads & approves
+// ═══════════════════════════════════
+function loadRequest(){
+  const refId = document.getElementById('hodRefInput').value.trim().toUpperCase();
+  if(!refId){ showToast('⚠️ الرجاء إدخال رقم الطلب','err'); return; }
+
+  const all = JSON.parse(localStorage.getItem('sheraton_pending_requests')||'{}');
+  const req = all[refId];
+
+  if(!req){
+    showToast('❌ رقم الطلب غير موجود في هذا الجهاز — تأكد من فتح النموذج من نفس جهاز المساعد','err');
+    return;
+  }
+
+  // Show preview
+  const preview = `Ref ID:       ${req.refId}
+Employee:     ${req.empName} (ID: ${req.empId})
+Department:   ${req.dept}
+Request Date: ${req.reqDate}
+Submitted By: ${req.submitter}
+Submitted At: ${req.createdAt}
+
+MISSING PUNCH ENTRIES:${req.entries}
+
+Remarks: ${req.remarks}`;
+
+  document.getElementById('requestPreview').textContent = preview;
+  document.getElementById('hodReviewArea').style.display = 'block';
+}
+
+let pendingApprovalData = null;
+
+function approveAndSend(){
+  const refId = document.getElementById('hodRefInput').value.trim().toUpperCase();
+  const approverVal = document.getElementById('hodApproverSelect').value;
+  const pw = document.getElementById('hodApprovalPw').value;
+
+  if(!approverVal){ showToast('⚠️ الرجاء اختيار اسمك','err'); return; }
+
+  const approver = JSON.parse(approverVal);
+  if(approver.pw !== pw){
+    document.getElementById('hodPwError').style.display = 'block';
+    return;
+  }
+  document.getElementById('hodPwError').style.display = 'none';
+
+  const all = JSON.parse(localStorage.getItem('sheraton_pending_requests')||'{}');
+  const req = all[refId];
+  if(!req){ showToast('❌ الطلب غير موجود','err'); return; }
+
+  pendingApprovalData = { req, approver };
+  document.getElementById('approverNameDisplay').textContent = approver.name;
+  document.getElementById('approverRefDisplay').textContent = refId;
+  document.getElementById('approvalModal').style.display = 'flex';
+}
+
+function confirmApproval(){
+  document.getElementById('approvalModal').style.display = 'none';
+  const { req, approver } = pendingApprovalData;
+  const approvalTime = new Date().toLocaleString('en-GB');
+
+  // Save to HR log
+  const log = JSON.parse(localStorage.getItem(HR_LOG_KEY)||'[]');
+  log.unshift({ refId:req.refId, createdAt:req.createdAt, empName:req.empName, empId:req.empId,
+    dept:req.dept, entries:req.entries, hodName:approver.name, approvalTime });
+  localStorage.setItem(HR_LOG_KEY, JSON.stringify(log));
+
+  // Remove from pending
+  const all = JSON.parse(localStorage.getItem('sheraton_pending_requests')||'{}');
+  delete all[req.refId];
+  localStorage.setItem('sheraton_pending_requests', JSON.stringify(all));
+
+  // Build email to HR
+  const subject = `[APPROVED] [${req.refId}] Manual Punch Authorization — ${req.empName} (${req.dept})`;
+  const body =
+`SHERATON MAKKAH JABAL AL KAABA HOTEL
+Manual Punch Authorization — HR Processing Required
+
+──────────────────────────────────────
+Reference ID:     ${req.refId}
+Employee ID:      ${req.empId}
+Employee Name:    ${req.empName}
+Department:       ${req.dept}
+Request Date:     ${req.reqDate}
+Submitted By:     ${req.submitter}
+──────────────────────────────────────
+MISSING PUNCH ENTRIES:${req.entries}
+──────────────────────────────────────
+Remarks:          ${req.remarks}
+──────────────────────────────────────
+✅ APPROVED BY:   ${approver.name}  (${approver.dept})
+   APPROVAL TIME: ${approvalTime}
+──────────────────────────────────────
+
+Please process this punch entry in Oasis.
+
+Sheraton Makkah Jabal Al Kaaba Hotel — JEDSM
+`;
+
+  window.location.href = `mailto:${HR_EMAILS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  showToast('✅ تمت الموافقة — تم فتح برنامج البريد لإرساله للـ HR');
+}
+
+// ═══════════════════════════════════
+// HR LOG
+// ═══════════════════════════════════
+function openHRLog(){
+  const pw = prompt('🔒 كلمة مرور HR:');
+  if(pw !== HR_LOG_PW){ if(pw!==null) alert('❌ كلمة المرور غير صحيحة'); return; }
+  renderLog();
+  document.getElementById('hrLogModal').style.display = 'flex';
+}
+function closeHRLog(){ document.getElementById('hrLogModal').style.display = 'none'; }
+
+function renderLog(){
+  const log = JSON.parse(localStorage.getItem(HR_LOG_KEY)||'[]');
+  const tbody = document.getElementById('logBody');
+  if(!log.length){
+    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:24px;color:#999">لا توجد سجلات بعد</td></tr>';
+    return;
+  }
+  tbody.innerHTML = log.map(r=>`<tr>
+    <td style="font-weight:800;color:#6F625D;font-family:monospace">${r.refId}</td>
+    <td>${r.createdAt}</td>
+    <td style="font-weight:700">${r.empName}</td>
+    <td>${r.empId}</td>
+    <td>${r.dept}</td>
+    <td style="white-space:pre-line;font-size:11px">${r.entries}</td>
+    <td style="color:#2E7D5A;font-weight:700">✓ ${r.hodName}</td>
+    <td>${r.approvalTime}</td>
+  </tr>`).join('');
+}
+
+function exportLog(){
+  const log = JSON.parse(localStorage.getItem(HR_LOG_KEY)||'[]');
+  if(!log.length){ alert('لا توجد بيانات'); return; }
+  let csv='\uFEFFRef ID,Created At,Employee Name,Employee ID,Department,Punch Entries,Approved By,Approval Time\n';
+  log.forEach(r=>{
+    csv += [r.refId, r.createdAt, r.empName, r.empId, r.dept,
+      '"'+(r.entries||'').replace(/"/g,'""').replace(/\n/g,' | ')+'"',
+      r.hodName, r.approvalTime].join(',')+'\n';
+  });
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  link.download='HR_Punch_Log_'+todayStr()+'.csv';
+  link.click();
+}
+
+function clearLog(){
+  if(confirm('⚠️ هل تريدين حذف كل السجلات؟')){
+    localStorage.removeItem(HR_LOG_KEY);
+    renderLog();
+  }
+}
+
+// ═══════════════════════════════════
+// START
+// ═══════════════════════════════════
+init();
+</script>
+</body>
+</html>
